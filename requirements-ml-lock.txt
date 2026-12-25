@@ -1,0 +1,29 @@
+# =============================================================================
+# Spend It Right — Phase 3A Core ML Lock File (Influencer Intel v2)
+# Environment: Windows 64-bit, Python 3.12.10 (.venv), pip 26.3.1
+# Installed with:
+#   pip install --only-binary=:all: numpy==2.2.6 pandas==2.2.3 scipy==1.15.3 scikit-learn==1.6.1 lightgbm==4.6.0
+#
+# Rationale:
+# - pandas 2.2.3 stays on the mature 2.x branch (avoids pandas 3.x API/CoW churn
+#   with lightgbm and statsmodels).
+# - numpy 2.2.6, scipy 1.15.3, scikit-learn 1.6.1, and lightgbm 4.6.0 all ship
+#   pre-built cp312/win_amd64 binary wheels with zero C/C++ build tools needed.
+# - PyTorch and sentence-transformers are intentionally deferred until approved.
+# - Original full-stack specification remains intact in `requirements.txt`.
+# =============================================================================
+
+# Direct Phase 3A packages
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+
+# Exact transitive dependencies resolved by pip (pip check: clean)
+cloudpickle==3.1.3
+joblib==1.6.0
+python-dateutil==4.0.0
+pytz==2026.6
+threadpoolctl==3.8.0
+tzdata==2026.6
