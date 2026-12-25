@@ -1,0 +1,679 @@
+{
+  "phase": "Phase 3C \u2014 Trend Scout v2 + Campaign Auditor v2",
+  "generated_at_utc": "2026-12-25T22:27:04.085499+00:00",
+  "elapsed_seconds": 33.9,
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.6.1",
+    "lightgbm": "4.6.0"
+  },
+  "reproducibility": {
+    "random_seed": 42,
+    "split_config_sha256": "9264717cfa350bf356e0c17ae077d8088e3fc53d23add71203870a7faf59ff24",
+    "topics_fixed_sha256": "1100928a1738f9bbd93ba437803ad73ea4960079664cbcb17b1846ccb2818a63",
+    "phase2_report_sha256": "223b93ecb6d6d34ae848a7e01faf8525afff7ddfc49c8d39ea9c4ddb0bc83165"
+  },
+  "leakage_checks": {
+    "trend_scout_uses_frozen_80_topics_only": true,
+    "trend_scout_7d_lag_enforced": true,
+    "trend_scout_test_dates_untouched_during_tuning": true,
+    "auditor_cutoff_anchor_minus_7d": "2019-09-22",
+    "auditor_snapshot_likes_disabled_by_default": true,
+    "anomaly_and_campaign_fit_decoupled": true
+  },
+  "trend_scout_v2": {
+    "feature_names": [
+      "log_last_4w_smoothed",
+      "log_prev_4w_smoothed",
+      "log_prev2_4w_smoothed",
+      "log_avg_12w_smoothed",
+      "mom_4w",
+      "mom_8w",
+      "accel_4w",
+      "mean_rev_vs_12w",
+      "mean_rev_vs_24w",
+      "z_vs_24w_blocks",
+      "log_uniq_creators_4w",
+      "creator_mom_4w",
+      "posts_per_creator_4w",
+      "log_view_buzz_4w_vs_12w",
+      "month_sin",
+      "month_cos"
+    ],
+    "smoothing_offset": 5,
+    "topic_count": 80,
+    "train_plan_rows": 1760,
+    "tune_plan_dates": [
+      "2019-06-10",
+      "2019-06-17",
+      "2019-06-24",
+      "2019-07-01",
+      "2019-07-08"
+    ],
+    "test_plan_dates": [
+      "2019-08-05",
+      "2019-08-12",
+      "2019-08-19",
+      "2019-08-26",
+      "2019-09-02"
+    ],
+    "selected_ridge_v2_alpha": 10000.0,
+    "ridge_v2_alpha_curve": [
+      {
+        "alpha": 10.0,
+        "tune_mae": 0.2481,
+        "tune_spearman": 0.1705
+      },
+      {
+        "alpha": 50.0,
+        "tune_mae": 0.2476,
+        "tune_spearman": 0.173
+      },
+      {
+        "alpha": 200.0,
+        "tune_mae": 0.2471,
+        "tune_spearman": 0.1783
+      },
+      {
+        "alpha": 1000.0,
+        "tune_mae": 0.2457,
+        "tune_spearman": 0.1773
+      },
+      {
+        "alpha": 3000.0,
+        "tune_mae": 0.2434,
+        "tune_spearman": 0.1749
+      },
+      {
+        "alpha": 10000.0,
+        "tune_mae": 0.2414,
+        "tune_spearman": 0.1722
+      },
+      {
+        "alpha": 30000.0,
+        "tune_mae": 0.2419,
+        "tune_spearman": 0.1702
+      }
+    ],
+    "selected_ets_phi": 0.25,
+    "tune_scores": {
+      "damped_ridge_v2": {
+        "mae": 0.2414,
+        "spearman": 0.1722
+      },
+      "damped_ets_v2": {
+        "mae": 0.2331,
+        "spearman": 0.2557
+      },
+      "lgbm_trend_v2": {
+        "mae": 0.2519,
+        "spearman": 0.1421
+      },
+      "blend_ridge_lgbm_v2": {
+        "mae": 0.2441,
+        "spearman": 0.163
+      }
+    },
+    "conformal_80_offsets_from_tune": {
+      "damped_ridge_v2_half_width": 0.3818,
+      "blend_ridge_lgbm_v2_half_width": 0.3982
+    },
+    "test_coverage_80": {
+      "damped_ridge_v2": 0.79,
+      "blend_ridge_lgbm_v2": 0.8
+    },
+    "ridge_v2_coefficients": [
+      {
+        "feature": "mean_rev_vs_24w",
+        "coef": 0.00988
+      },
+      {
+        "feature": "z_vs_24w_blocks",
+        "coef": -0.00956
+      },
+      {
+        "feature": "mom_8w",
+        "coef": -0.00928
+      },
+      {
+        "feature": "log_last_4w_smoothed",
+        "coef": -0.00903
+      },
+      {
+        "feature": "mean_rev_vs_12w",
+        "coef": 0.00878
+      },
+      {
+        "feature": "mom_4w",
+        "coef": -0.00814
+      },
+      {
+        "feature": "log_uniq_creators_4w",
+        "coef": -0.0073
+      },
+      {
+        "feature": "log_avg_12w_smoothed",
+        "coef": -0.00703
+      },
+      {
+        "feature": "posts_per_creator_4w",
+        "coef": -0.00656
+      },
+      {
+        "feature": "log_prev_4w_smoothed",
+        "coef": -0.00588
+      },
+      {
+        "feature": "log_prev2_4w_smoothed",
+        "coef": -0.00446
+      },
+      {
+        "feature": "creator_mom_4w",
+        "coef": -0.00416
+      },
+      {
+        "feature": "accel_4w",
+        "coef": -0.00291
+      },
+      {
+        "feature": "month_sin",
+        "coef": -0.00212
+      },
+      {
+        "feature": "month_cos",
+        "coef": 0.00104
+      },
+      {
+        "feature": "log_view_buzz_4w_vs_12w",
+        "coef": 0.00077
+      }
+    ],
+    "models_comparison": {
+      "naive_flat_p2": {
+        "mean_spearman": null,
+        "mean_mae_log_growth": 0.2486,
+        "mean_top10_hit_rate": 0.06,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": null,
+            "mae_log_growth": 0.2657,
+            "top10_hit_rate": 0.1
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": null,
+            "mae_log_growth": 0.2405,
+            "top10_hit_rate": 0.1
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": null,
+            "mae_log_growth": 0.2309,
+            "top10_hit_rate": 0.1
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": null,
+            "mae_log_growth": 0.2385,
+            "top10_hit_rate": 0.0
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": null,
+            "mae_log_growth": 0.2676,
+            "top10_hit_rate": 0.0
+          }
+        ]
+      },
+      "trailing_momentum_p2": {
+        "mean_spearman": -0.2104,
+        "mean_mae_log_growth": 0.3763,
+        "mean_top10_hit_rate": 0.2,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": -0.2243,
+            "mae_log_growth": 0.3786,
+            "top10_hit_rate": 0.1
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": -0.2614,
+            "mae_log_growth": 0.3535,
+            "top10_hit_rate": 0.1
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": -0.1968,
+            "mae_log_growth": 0.3674,
+            "top10_hit_rate": 0.3
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": -0.2245,
+            "mae_log_growth": 0.3999,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": -0.1451,
+            "mae_log_growth": 0.3822,
+            "top10_hit_rate": 0.3
+          }
+        ]
+      },
+      "damped_ridge_v1_p2": {
+        "mean_spearman": 0.1377,
+        "mean_mae_log_growth": 0.2508,
+        "mean_top10_hit_rate": 0.34,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": 0.2352,
+            "mae_log_growth": 0.2567,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": 0.1269,
+            "mae_log_growth": 0.2424,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": 0.1118,
+            "mae_log_growth": 0.2379,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": 0.0826,
+            "mae_log_growth": 0.2485,
+            "top10_hit_rate": 0.3
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": 0.132,
+            "mae_log_growth": 0.2683,
+            "top10_hit_rate": 0.4
+          }
+        ]
+      },
+      "damped_ets_v2": {
+        "mean_spearman": 0.311,
+        "mean_mae_log_growth": 0.2367,
+        "mean_top10_hit_rate": 0.32,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": 0.3936,
+            "mae_log_growth": 0.2423,
+            "top10_hit_rate": 0.5
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": 0.374,
+            "mae_log_growth": 0.2269,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": 0.3285,
+            "mae_log_growth": 0.2157,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": 0.1878,
+            "mae_log_growth": 0.238,
+            "top10_hit_rate": 0.3
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": 0.2713,
+            "mae_log_growth": 0.2604,
+            "top10_hit_rate": 0.2
+          }
+        ]
+      },
+      "damped_ridge_v2": {
+        "mean_spearman": 0.1763,
+        "mean_mae_log_growth": 0.2457,
+        "mean_top10_hit_rate": 0.28,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": 0.2715,
+            "mae_log_growth": 0.2558,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": 0.1799,
+            "mae_log_growth": 0.2376,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": 0.1549,
+            "mae_log_growth": 0.2301,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": 0.1194,
+            "mae_log_growth": 0.2406,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": 0.1559,
+            "mae_log_growth": 0.2645,
+            "top10_hit_rate": 0.2
+          }
+        ]
+      },
+      "lgbm_trend_v2": {
+        "mean_spearman": 0.208,
+        "mean_mae_log_growth": 0.2451,
+        "mean_top10_hit_rate": 0.32,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": 0.321,
+            "mae_log_growth": 0.2515,
+            "top10_hit_rate": 0.5
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": 0.2943,
+            "mae_log_growth": 0.229,
+            "top10_hit_rate": 0.5
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": 0.1273,
+            "mae_log_growth": 0.2373,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": 0.1797,
+            "mae_log_growth": 0.2368,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": 0.1178,
+            "mae_log_growth": 0.271,
+            "top10_hit_rate": 0.2
+          }
+        ]
+      },
+      "blend_ridge_lgbm_v2": {
+        "mean_spearman": 0.2105,
+        "mean_mae_log_growth": 0.2424,
+        "mean_top10_hit_rate": 0.3,
+        "per_plan_date": [
+          {
+            "plan_date": "2019-08-05",
+            "topics": 80,
+            "spearman": 0.323,
+            "mae_log_growth": 0.2497,
+            "top10_hit_rate": 0.5
+          },
+          {
+            "plan_date": "2019-08-12",
+            "topics": 80,
+            "spearman": 0.2748,
+            "mae_log_growth": 0.2305,
+            "top10_hit_rate": 0.4
+          },
+          {
+            "plan_date": "2019-08-19",
+            "topics": 80,
+            "spearman": 0.1641,
+            "mae_log_growth": 0.2316,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-08-26",
+            "topics": 80,
+            "spearman": 0.1759,
+            "mae_log_growth": 0.2353,
+            "top10_hit_rate": 0.2
+          },
+          {
+            "plan_date": "2019-09-02",
+            "topics": 80,
+            "spearman": 0.1151,
+            "mae_log_growth": 0.2648,
+            "top10_hit_rate": 0.2
+          }
+        ]
+      }
+    },
+    "top_10_emerging_topics_week5": [
+      {
+        "topic": "red dead redemption 2",
+        "trend_label": "rising",
+        "last_4w_posts": 2,
+        "unique_creators_4w": 2,
+        "actual_next_4w_posts": 4,
+        "pred_growth_ratio": 1.329,
+        "low_80_ratio": 0.892,
+        "high_80_ratio": 1.979,
+        "actual_growth_ratio": 1.286
+      },
+      {
+        "topic": "app",
+        "trend_label": "rising",
+        "last_4w_posts": 7,
+        "unique_creators_4w": 4,
+        "actual_next_4w_posts": 13,
+        "pred_growth_ratio": 1.218,
+        "low_80_ratio": 0.818,
+        "high_80_ratio": 1.814,
+        "actual_growth_ratio": 1.5
+      },
+      {
+        "topic": "black ops 4",
+        "trend_label": "rising",
+        "last_4w_posts": 22,
+        "unique_creators_4w": 4,
+        "actual_next_4w_posts": 63,
+        "pred_growth_ratio": 1.151,
+        "low_80_ratio": 0.773,
+        "high_80_ratio": 1.714,
+        "actual_growth_ratio": 2.519
+      },
+      {
+        "topic": "rpg",
+        "trend_label": "rising",
+        "last_4w_posts": 72,
+        "unique_creators_4w": 16,
+        "actual_next_4w_posts": 70,
+        "pred_growth_ratio": 1.136,
+        "low_80_ratio": 0.763,
+        "high_80_ratio": 1.692,
+        "actual_growth_ratio": 0.974
+      },
+      {
+        "topic": "sony interactive entertainment",
+        "trend_label": "rising",
+        "last_4w_posts": 42,
+        "unique_creators_4w": 11,
+        "actual_next_4w_posts": 80,
+        "pred_growth_ratio": 1.126,
+        "low_80_ratio": 0.756,
+        "high_80_ratio": 1.676,
+        "actual_growth_ratio": 1.809
+      },
+      {
+        "topic": "tips and tricks",
+        "trend_label": "rising",
+        "last_4w_posts": 14,
+        "unique_creators_4w": 6,
+        "actual_next_4w_posts": 12,
+        "pred_growth_ratio": 1.123,
+        "low_80_ratio": 0.754,
+        "high_80_ratio": 1.673,
+        "actual_growth_ratio": 0.895
+      },
+      {
+        "topic": "fps",
+        "trend_label": "steady",
+        "last_4w_posts": 31,
+        "unique_creators_4w": 10,
+        "actual_next_4w_posts": 29,
+        "pred_growth_ratio": 1.088,
+        "low_80_ratio": 0.731,
+        "high_80_ratio": 1.62,
+        "actual_growth_ratio": 0.944
+      },
+      {
+        "topic": "fast",
+        "trend_label": "steady",
+        "last_4w_posts": 8,
+        "unique_creators_4w": 4,
+        "actual_next_4w_posts": 14,
+        "pred_growth_ratio": 1.068,
+        "low_80_ratio": 0.717,
+        "high_80_ratio": 1.59,
+        "actual_growth_ratio": 1.462
+      },
+      {
+        "topic": "horror",
+        "trend_label": "steady",
+        "last_4w_posts": 29,
+        "unique_creators_4w": 6,
+        "actual_next_4w_posts": 44,
+        "pred_growth_ratio": 1.064,
+        "low_80_ratio": 0.714,
+        "high_80_ratio": 1.584,
+        "actual_growth_ratio": 1.441
+      },
+      {
+        "topic": "secret",
+        "trend_label": "steady",
+        "last_4w_posts": 31,
+        "unique_creators_4w": 9,
+        "actual_next_4w_posts": 15,
+        "pred_growth_ratio": 1.062,
+        "low_80_ratio": 0.713,
+        "high_80_ratio": 1.582,
+        "actual_growth_ratio": 0.556
+      }
+    ],
+    "limitations": [
+      "YouNiverse ends in late 2019; topic dynamics reflect 2018-2019 Tech & Gaming content.",
+      "Tag-based topic counts miss videos with missing tags (7.84% of corpus) or untagged mentions.",
+      "Only 5 overlapping test plan dates exist inside the 8-week final test window.",
+      "Abrupt external releases (e.g., surprise game launches) cannot be anticipated from past upload counts alone."
+    ]
+  },
+  "campaign_auditor_v2": {
+    "benchmark_type": "synthetic_planted_anomalies_on_real_histories",
+    "n_draws": 20,
+    "creators_audited": 624,
+    "comparison": {
+      "phase2_auditor_v1": {
+        "mean_precision": 0.622,
+        "mean_recall": 0.7617,
+        "mean_f1": 0.6838,
+        "mean_fpr_vs_unperturbed_controls": 0.4633,
+        "mean_roc_auc": 0.6908,
+        "real_unperturbed_flag_rate": 0.4583,
+        "recall_by_anomaly_type": {
+          "view_spike": 0.7133,
+          "sudden_drop": 0.7533,
+          "duplicate_spam": 1.0,
+          "dormancy_burst": 0.58
+        }
+      },
+      "auditor_v2_rules_only": {
+        "mean_precision": 0.665,
+        "mean_recall": 0.755,
+        "mean_f1": 0.7052,
+        "mean_fpr_vs_unperturbed_controls": 0.3833,
+        "mean_roc_auc": 0.7163,
+        "recall_by_anomaly_type": {
+          "view_spike": 0.62,
+          "sudden_drop": 0.7467,
+          "duplicate_spam": 1.0,
+          "dormancy_burst": 0.6533
+        },
+        "real_unperturbed_flag_rate": 0.3814,
+        "real_unperturbed_flagged_count": 238
+      },
+      "auditor_v2_rules_plus_iforest": {
+        "mean_precision": 0.665,
+        "mean_recall": 0.755,
+        "mean_f1": 0.7052,
+        "mean_fpr_vs_unperturbed_controls": 0.3833,
+        "mean_roc_auc": 0.7157,
+        "recall_by_anomaly_type": {
+          "view_spike": 0.62,
+          "sudden_drop": 0.7467,
+          "duplicate_spam": 1.0,
+          "dormancy_burst": 0.6533
+        },
+        "real_unperturbed_flag_rate": 0.3814,
+        "real_unperturbed_flagged_count": 238
+      }
+    },
+    "real_corpus_breakdown_v2": {
+      "risk_flag_type_counts": {
+        "suspicious_view_spike": 91,
+        "sudden_performance_drop": 16,
+        "dormancy_burst_uploads": 102,
+        "repetitive_title_spam": 72,
+        "category_metadata_mismatch": 7,
+        "sudden_format_duration_shift": 2,
+        "multivariate_outlier": 0
+      },
+      "recent_inactivity_warnings": 119,
+      "campaign_fit_strong_count": 233,
+      "campaign_fit_avoid_flagged_count": 14,
+      "strong_fit_with_anomaly_conflict_count": 80
+    },
+    "limitations": [
+      "Synthetic benchmark injects extreme known anomalies; real creators occasionally experience genuine viral breakouts or schedule hiatuses.",
+      "Campaign-fit uses transparent lexical matching (no external embeddings yet); Phase 4/6 can enrich with semantic similarity if approved.",
+      "Crawl-time like_count/dislike_count engagement ratio check is disabled by default so ML/audit paths remain free of snapshot leakage."
+    ]
+  }
+}
