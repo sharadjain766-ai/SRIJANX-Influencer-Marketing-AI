@@ -1,0 +1,497 @@
+{
+  "manifest_version": "1.0",
+  "is_frozen": true,
+  "frozen_at_utc": "2026-12-25T12:44:33.091560+00:00",
+  "selection_cutoff_date": "2019-06-09",
+  "leakage_guarantee": "Topics were selected EXCLUSIVELY from train-split video tags (upload_date <= 2019-06-09). Zero tune/test rows inspected.",
+  "selection_rules": {
+    "source_field": "tags (comma/pipe separated, lowercased, generic stopwords removed)",
+    "min_distinct_creators_train_12m": 10,
+    "min_posts_trailing_8w_at_train_end": 10,
+    "max_topics_kept": 80,
+    "total_qualifying_found": 750,
+    "total_selected": 80
+  },
+  "topics": [
+    {
+      "topic": "fortnite",
+      "train_12m_posts": 4407,
+      "train_12m_creators": 163,
+      "train_trailing_8w_posts": 654
+    },
+    {
+      "topic": "ps4",
+      "train_12m_posts": 2627,
+      "train_12m_creators": 97,
+      "train_trailing_8w_posts": 348
+    },
+    {
+      "topic": "battle royale",
+      "train_12m_posts": 1418,
+      "train_12m_creators": 86,
+      "train_trailing_8w_posts": 222
+    },
+    {
+      "topic": "free",
+      "train_12m_posts": 1031,
+      "train_12m_creators": 86,
+      "train_trailing_8w_posts": 122
+    },
+    {
+      "topic": "funny moments",
+      "train_12m_posts": 2483,
+      "train_12m_creators": 85,
+      "train_trailing_8w_posts": 294
+    },
+    {
+      "topic": "twitch",
+      "train_12m_posts": 3707,
+      "train_12m_creators": 83,
+      "train_trailing_8w_posts": 472
+    },
+    {
+      "topic": "android",
+      "train_12m_posts": 2701,
+      "train_12m_creators": 80,
+      "train_trailing_8w_posts": 253
+    },
+    {
+      "topic": "playstation 4",
+      "train_12m_posts": 1987,
+      "train_12m_creators": 76,
+      "train_trailing_8w_posts": 277
+    },
+    {
+      "topic": "fortnite battle royale",
+      "train_12m_posts": 1631,
+      "train_12m_creators": 75,
+      "train_trailing_8w_posts": 224
+    },
+    {
+      "topic": "ninja",
+      "train_12m_posts": 442,
+      "train_12m_creators": 74,
+      "train_trailing_8w_posts": 28
+    },
+    {
+      "topic": "xbox",
+      "train_12m_posts": 1922,
+      "train_12m_creators": 71,
+      "train_trailing_8w_posts": 212
+    },
+    {
+      "topic": "unboxing",
+      "train_12m_posts": 1474,
+      "train_12m_creators": 70,
+      "train_trailing_8w_posts": 238
+    },
+    {
+      "topic": "video games",
+      "train_12m_posts": 599,
+      "train_12m_creators": 66,
+      "train_trailing_8w_posts": 80
+    },
+    {
+      "topic": "moments",
+      "train_12m_posts": 943,
+      "train_12m_creators": 65,
+      "train_trailing_8w_posts": 113
+    },
+    {
+      "topic": "minecraft",
+      "train_12m_posts": 3785,
+      "train_12m_creators": 63,
+      "train_trailing_8w_posts": 548
+    },
+    {
+      "topic": "nintendo",
+      "train_12m_posts": 1720,
+      "train_12m_creators": 63,
+      "train_trailing_8w_posts": 256
+    },
+    {
+      "topic": "epic",
+      "train_12m_posts": 939,
+      "train_12m_creators": 63,
+      "train_trailing_8w_posts": 122
+    },
+    {
+      "topic": "let s play",
+      "train_12m_posts": 8116,
+      "train_12m_creators": 62,
+      "train_trailing_8w_posts": 979
+    },
+    {
+      "topic": "battle",
+      "train_12m_posts": 394,
+      "train_12m_creators": 61,
+      "train_trailing_8w_posts": 52
+    },
+    {
+      "topic": "giveaway",
+      "train_12m_posts": 227,
+      "train_12m_creators": 60,
+      "train_trailing_8w_posts": 10
+    },
+    {
+      "topic": "xbox one",
+      "train_12m_posts": 1530,
+      "train_12m_creators": 59,
+      "train_trailing_8w_posts": 177
+    },
+    {
+      "topic": "pubg",
+      "train_12m_posts": 1054,
+      "train_12m_creators": 59,
+      "train_trailing_8w_posts": 126
+    },
+    {
+      "topic": "mobile",
+      "train_12m_posts": 1317,
+      "train_12m_creators": 58,
+      "train_trailing_8w_posts": 164
+    },
+    {
+      "topic": "halloween",
+      "train_12m_posts": 495,
+      "train_12m_creators": 58,
+      "train_trailing_8w_posts": 38
+    },
+    {
+      "topic": "play",
+      "train_12m_posts": 1461,
+      "train_12m_creators": 57,
+      "train_trailing_8w_posts": 132
+    },
+    {
+      "topic": "build",
+      "train_12m_posts": 433,
+      "train_12m_creators": 56,
+      "train_trailing_8w_posts": 49
+    },
+    {
+      "topic": "online",
+      "train_12m_posts": 533,
+      "train_12m_creators": 55,
+      "train_trailing_8w_posts": 55
+    },
+    {
+      "topic": "nintendo switch",
+      "train_12m_posts": 1994,
+      "train_12m_creators": 54,
+      "train_trailing_8w_posts": 142
+    },
+    {
+      "topic": "multiplayer",
+      "train_12m_posts": 474,
+      "train_12m_creators": 54,
+      "train_trailing_8w_posts": 46
+    },
+    {
+      "topic": "call of duty",
+      "train_12m_posts": 877,
+      "train_12m_creators": 53,
+      "train_trailing_8w_posts": 136
+    },
+    {
+      "topic": "story",
+      "train_12m_posts": 444,
+      "train_12m_creators": 53,
+      "train_trailing_8w_posts": 58
+    },
+    {
+      "topic": "apex legends",
+      "train_12m_posts": 352,
+      "train_12m_creators": 53,
+      "train_trailing_8w_posts": 37
+    },
+    {
+      "topic": "pro",
+      "train_12m_posts": 557,
+      "train_12m_creators": 52,
+      "train_trailing_8w_posts": 63
+    },
+    {
+      "topic": "ios",
+      "train_12m_posts": 2395,
+      "train_12m_creators": 51,
+      "train_trailing_8w_posts": 206
+    },
+    {
+      "topic": "switch",
+      "train_12m_posts": 1189,
+      "train_12m_creators": 51,
+      "train_trailing_8w_posts": 106
+    },
+    {
+      "topic": "money",
+      "train_12m_posts": 1264,
+      "train_12m_creators": 50,
+      "train_trailing_8w_posts": 180
+    },
+    {
+      "topic": "dlc",
+      "train_12m_posts": 1016,
+      "train_12m_creators": 50,
+      "train_trailing_8w_posts": 141
+    },
+    {
+      "topic": "iphone",
+      "train_12m_posts": 1583,
+      "train_12m_creators": 50,
+      "train_trailing_8w_posts": 116
+    },
+    {
+      "topic": "survival",
+      "train_12m_posts": 763,
+      "train_12m_creators": 50,
+      "train_trailing_8w_posts": 96
+    },
+    {
+      "topic": "secret",
+      "train_12m_posts": 270,
+      "train_12m_creators": 50,
+      "train_trailing_8w_posts": 24
+    },
+    {
+      "topic": "mod",
+      "train_12m_posts": 1768,
+      "train_12m_creators": 49,
+      "train_trailing_8w_posts": 255
+    },
+    {
+      "topic": "animation",
+      "train_12m_posts": 1020,
+      "train_12m_creators": 49,
+      "train_trailing_8w_posts": 130
+    },
+    {
+      "topic": "playstation",
+      "train_12m_posts": 1118,
+      "train_12m_creators": 48,
+      "train_trailing_8w_posts": 175
+    },
+    {
+      "topic": "top 10",
+      "train_12m_posts": 541,
+      "train_12m_creators": 48,
+      "train_trailing_8w_posts": 105
+    },
+    {
+      "topic": "steam",
+      "train_12m_posts": 319,
+      "train_12m_creators": 48,
+      "train_trailing_8w_posts": 40
+    },
+    {
+      "topic": "video game",
+      "train_12m_posts": 1832,
+      "train_12m_creators": 47,
+      "train_trailing_8w_posts": 255
+    },
+    {
+      "topic": "the",
+      "train_12m_posts": 815,
+      "train_12m_creators": 47,
+      "train_trailing_8w_posts": 121
+    },
+    {
+      "topic": "anime",
+      "train_12m_posts": 479,
+      "train_12m_creators": 47,
+      "train_trailing_8w_posts": 75
+    },
+    {
+      "topic": "meme",
+      "train_12m_posts": 352,
+      "train_12m_creators": 46,
+      "train_trailing_8w_posts": 87
+    },
+    {
+      "topic": "black ops 4",
+      "train_12m_posts": 668,
+      "train_12m_creators": 46,
+      "train_trailing_8w_posts": 77
+    },
+    {
+      "topic": "red dead redemption 2",
+      "train_12m_posts": 440,
+      "train_12m_creators": 46,
+      "train_trailing_8w_posts": 33
+    },
+    {
+      "topic": "apex",
+      "train_12m_posts": 186,
+      "train_12m_creators": 46,
+      "train_trailing_8w_posts": 24
+    },
+    {
+      "topic": "gold",
+      "train_12m_posts": 1805,
+      "train_12m_creators": 45,
+      "train_trailing_8w_posts": 268
+    },
+    {
+      "topic": "how",
+      "train_12m_posts": 422,
+      "train_12m_creators": 45,
+      "train_trailing_8w_posts": 16
+    },
+    {
+      "topic": "zombies",
+      "train_12m_posts": 376,
+      "train_12m_creators": 44,
+      "train_trailing_8w_posts": 75
+    },
+    {
+      "topic": "event",
+      "train_12m_posts": 374,
+      "train_12m_creators": 44,
+      "train_trailing_8w_posts": 39
+    },
+    {
+      "topic": "mods",
+      "train_12m_posts": 2555,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 259
+    },
+    {
+      "topic": "horror",
+      "train_12m_posts": 576,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 93
+    },
+    {
+      "topic": "movie",
+      "train_12m_posts": 484,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 89
+    },
+    {
+      "topic": "memes",
+      "train_12m_posts": 192,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 51
+    },
+    {
+      "topic": "fortnite funny moments",
+      "train_12m_posts": 417,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 44
+    },
+    {
+      "topic": "glitch",
+      "train_12m_posts": 257,
+      "train_12m_creators": 43,
+      "train_trailing_8w_posts": 38
+    },
+    {
+      "topic": "family friendly",
+      "train_12m_posts": 2215,
+      "train_12m_creators": 42,
+      "train_trailing_8w_posts": 335
+    },
+    {
+      "topic": "rpg",
+      "train_12m_posts": 1764,
+      "train_12m_creators": 42,
+      "train_trailing_8w_posts": 248
+    },
+    {
+      "topic": "fight",
+      "train_12m_posts": 199,
+      "train_12m_creators": 42,
+      "train_trailing_8w_posts": 53
+    },
+    {
+      "topic": "samsung",
+      "train_12m_posts": 180,
+      "train_12m_creators": 42,
+      "train_trailing_8w_posts": 11
+    },
+    {
+      "topic": "fps",
+      "train_12m_posts": 614,
+      "train_12m_creators": 41,
+      "train_trailing_8w_posts": 82
+    },
+    {
+      "topic": "avengers",
+      "train_12m_posts": 151,
+      "train_12m_creators": 41,
+      "train_trailing_8w_posts": 57
+    },
+    {
+      "topic": "live stream",
+      "train_12m_posts": 306,
+      "train_12m_creators": 41,
+      "train_trailing_8w_posts": 20
+    },
+    {
+      "topic": "win",
+      "train_12m_posts": 165,
+      "train_12m_creators": 41,
+      "train_trailing_8w_posts": 19
+    },
+    {
+      "topic": "sony interactive entertainment",
+      "train_12m_posts": 1210,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 144
+    },
+    {
+      "topic": "sony",
+      "train_12m_posts": 522,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 82
+    },
+    {
+      "topic": "fortnite gameplay",
+      "train_12m_posts": 842,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 76
+    },
+    {
+      "topic": "top 5",
+      "train_12m_posts": 330,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 48
+    },
+    {
+      "topic": "app",
+      "train_12m_posts": 1008,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 20
+    },
+    {
+      "topic": "fast",
+      "train_12m_posts": 107,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 17
+    },
+    {
+      "topic": "new update",
+      "train_12m_posts": 338,
+      "train_12m_creators": 40,
+      "train_trailing_8w_posts": 17
+    },
+    {
+      "topic": "world",
+      "train_12m_posts": 1363,
+      "train_12m_creators": 39,
+      "train_trailing_8w_posts": 204
+    },
+    {
+      "topic": "tips and tricks",
+      "train_12m_posts": 232,
+      "train_12m_creators": 39,
+      "train_trailing_8w_posts": 73
+    },
+    {
+      "topic": "gta",
+      "train_12m_posts": 518,
+      "train_12m_creators": 39,
+      "train_trailing_8w_posts": 61
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# =============================================================================
+# Spend It Right — Python Dependencies
+# Phase 0 tests & data/validate_youniverse_sample.py use Python stdlib only.
+# Install these when moving into Phase 1–5 (ML, Backend, Optimizer, LLM).
+# Note: LightGBM / sentence-transformers / pandas wheel availability can lag
+# on brand-new Python releases; Python 3.11 or 3.12 is recommended for full ML.
+# =============================================================================
+
+# Core data & numerics
+numpy>=1.26
+pandas>=2.2
+scipy>=1.12
+
+# Machine Learning & Time Series
+scikit-learn>=1.5
+lightgbm>=4.3
+statsmodels>=0.14
+
+# NLP & Local Embeddings (no paid API required)
+sentence-transformers>=3.0
+
+# Exact Budget Optimization (MILP)
+PuLP>=2.8
+
+# Backend API & Database
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+SQLAlchemy>=2.0
+python-dotenv>=1.0
+httpx>=0.27
+
+# LLM Provider SDKs (install/use whichever LLM_PROVIDER is enabled)
+google-genai>=1.0
+openai>=1.40
+
+# Testing
+pytest>=8.0
