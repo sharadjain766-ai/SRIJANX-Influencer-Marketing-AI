@@ -46,6 +46,11 @@ class Settings:
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        *(
+            origin.strip().rstrip("/")
+            for origin in os.getenv("CORS_ORIGINS", "").split(",")
+            if origin.strip()
+        ),
     )
 
     # Re-export official EnCode 2027 constants (single source of truth)

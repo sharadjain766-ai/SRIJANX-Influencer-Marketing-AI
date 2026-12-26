@@ -12,7 +12,12 @@ import type {
   TrendsResponse,
 } from "./types";
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || "/api/v1";
+const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+const BASE_URL = configuredBaseUrl || (import.meta.env.DEV ? "/api/v1" : "");
+
+export const apiConnectionHint = import.meta.env.DEV
+  ? "Check that the local FastAPI server is running."
+  : "Check the hosted FastAPI service and its connection settings.";
 
 export class ApiError extends Error {
   status: number;
@@ -27,12 +32,17 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!import.meta.env.DEV && !BASE_URL.startsWith("https://")) {
+    throw new Error("Set VITE_API_BASE_URL to the hosted HTTPS API URL ending in /api/v1 and redeploy the frontend.");
+  }
+
+  const headers = new Headers(init?.headers);
+  if (init?.body != null && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
+    headers,
   });
 
   if (!res.ok) {

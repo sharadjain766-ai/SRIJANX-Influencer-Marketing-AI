@@ -167,6 +167,8 @@ npm install
 
 ## Running Backend & Frontend
 
+For a public deployment, keep the frontend on Netlify and follow the [backend deployment guide](deploy/README.md).
+
 Open **two terminals** from the repository root.
 
 ### Terminal 1 — FastAPI Backend (`http://127.0.0.1:8000`)
@@ -183,7 +185,7 @@ Set-Location frontend
 npm run dev
 ```
 - **API Proxy:** `frontend/vite.config.ts` proxies `/api/*` → `http://127.0.0.1:8000` automatically.
-- `frontend/src/lib/api.ts` defaults to `"/api/v1"` (or `VITE_API_BASE_URL` if set). CORS allows `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:3000`, and `http://127.0.0.1:3000`.
+- In local development, `frontend/src/lib/api.ts` defaults to `"/api/v1"`. Netlify builds use `VITE_API_BASE_URL` for the public HTTPS API. FastAPI allows the local frontend origins and any additional origins listed in `CORS_ORIGINS`.
 - **Production build & check:**
   ```powershell
   Set-Location frontend
