@@ -12,11 +12,17 @@ import {
   CheckCircle2,
   Clock,
   Activity,
+  RefreshCw,
 } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
@@ -24,7 +30,14 @@ import {
   Legend,
 } from "recharts";
 import { api } from "@/lib/api";
-import type { Campaign, CreatorsListResponse, HealthResponse, TrendsResponse } from "@/lib/types";
+import { useToast } from "@/lib/toast";
+import type {
+  Campaign,
+  CreatorsListResponse,
+  EvaluationSummaryResponse,
+  HealthResponse,
+  TrendsResponse,
+} from "@/lib/types";
 import { formatINR, formatDate, bandLabel } from "@/lib/format";
 import {
   Badge,
@@ -34,40 +47,64 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CHART_PALETTE,
   CHART_TOOLTIP_STYLE,
   EmptyState,
   ErrorState,
+  InfoTooltip,
   LoadingState,
   PageHeader,
   StatTile,
 } from "@/components/ui";
 
 export function DashboardPage() {
+  const { toast } = useToast();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [trends, setTrends] = useState<TrendsResponse | null>(null);
   const [creators, setCreators] = useState<CreatorsListResponse | null>(null);
+  const [evalSummary, setEvalSummary] = useState<EvaluationSummaryResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (isManualRefresh = false) => {
+    if (isManualRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const [h, c, t, cr] = await Promise.all([
+      const [h, c, t, cr, ev] = await Promise.all([
         api.health(),
         api.listCampaigns(),
         api.trends({ limit: 80 }),
         api.creators({ limit: 624 }),
+        api.evaluationSummary().catch(() => null),
       ]);
       setHealth(h);
       setCampaigns(c);
       setTrends(t);
       setCreators(cr);
+      setEvalSummary(ev);
+      if (isManualRefresh) {
+        toast({
+          tone: "success",
+          title: "Snapshot refreshed",
+          description: `${c.length} campaigns · ${h.creators_loaded} creators synced.`,
+          durationMs: 2500,
+        });
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reach backend API.");
+      const msg = err instanceof Error ? err.message : "Failed to reach backend API.";
+      setError(msg);
+      if (isManualRefresh) {
+        toast({ tone: "error", title: "Refresh failed", description: msg });
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -81,7 +118,7 @@ export function DashboardPage() {
       <ErrorState
         title="Backend API Unreachable"
         message={`${error} Make sure FastAPI is running on http://127.0.0.1:8000.`}
-        onRetry={load}
+        onRetry={() => void load()}
       />
     );
   }
@@ -100,6 +137,30 @@ export function DashboardPage() {
     clean: allCreators.filter((c) => c.price_band === band && !c.anomaly_flagged && !c.avoid_flag).length,
   }));
 
+  const poolDonut = [
+    { name: "Clean & Eligible", value: cleanCount, color: CHART_PALETTE.teal },
+    { name: "Anomaly Flagged", value: flaggedCount, color: CHART_PALETTE.amber },
+    { name: "Avoid-Blocked", value: avoidCount, color: CHART_PALETTE.rose },
+  ].filter((d) => d.value > 0);
+
+  const campaignBudgetBars = campaigns.slice(0, 6).map((c) => ({
+    name: c.name.length > 16 ? `${c.name.slice(0, 15)}…` : c.name,
+    budget: c.budget_inr,
+    approved: c.latest_plan_status === "approved",
+  }));
+
+  // Real chronological Trend Scout Spearman curve from frozen Phase 3C report
+  const trendModels = evalSummary?.phase3c_trend_and_auditor?.trend_scout_v2?.models_comparison;
+  const etsDates: any[] = trendModels?.damped_ets_v2?.per_plan_date ?? [];
+  const ridgeV2Dates: any[] = trendModels?.damped_ridge_v2?.per_plan_date ?? [];
+  const ridgeV1Dates: any[] = trendModels?.damped_ridge_v1_p2?.per_plan_date ?? [];
+  const trendLineData = etsDates.map((d, i) => ({
+    date: String(d.plan_date).slice(5),
+    ets: d.spearman,
+    ridgeV2: ridgeV2Dates[i]?.spearman ?? null,
+    ridgeP2: ridgeV1Dates[i]?.spearman ?? null,
+  }));
+
   const allTrends = trends?.items ?? [];
   const risingTrends = allTrends.filter((t) => t.trend_label === "rising").slice(0, 6);
   const trendCounts = {
@@ -112,9 +173,9 @@ export function DashboardPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0.92, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.18 }}
       className="space-y-6"
     >
       {/* Executive Header */}
@@ -125,13 +186,23 @@ export function DashboardPage() {
             Live snapshot · {health?.creators_loaded ?? 0} creators · {health?.trends_loaded ?? 0} frozen topics
           </>
         }
-        title="Campaign Command Center"
-        description="Monitor active influencer budgets, brief-fit supply, anomaly signals, and 4-week topic momentum from a single auditable view."
+        title="Welcome back — Command Center"
+        description="Monitor active influencer budgets, brief-fit supply, anomaly signals, and out-of-time Trend Scout momentum in one clear view."
         actions={
           <>
+            <Button
+              variant="ghost"
+              size="md"
+              onClick={() => void load(true)}
+              loading={refreshing}
+              title="Refresh live backend data"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
             <Link to="/app/plans/latest">
               <Button variant="secondary" size="md">
-                <Sparkles className="h-3.5 w-3.5 text-trust" />
+                <Sparkles className="h-3.5 w-3.5 text-indigo" />
                 Plan Workspace
               </Button>
             </Link>
@@ -145,13 +216,14 @@ export function DashboardPage() {
         }
       />
 
-      {/* KPI Deck */}
+      {/* Gradient KPI Deck */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatTile
           label="Active Campaigns"
           value={String(campaigns.length)}
           hint={`${approvedCount} approved · ${campaigns.length - approvedCount} pending or draft`}
           icon={<Wallet className="h-4 w-4" />}
+          tone="indigo"
         />
         <StatTile
           label="Planned Budget"
@@ -166,6 +238,7 @@ export function DashboardPage() {
           hint={`${((strongFitCount / totalCreators) * 100).toFixed(0)}% of eligible creator pool`}
           icon={<Users className="h-4 w-4" />}
           tone="forecast"
+          tooltip="Creators whose channel category, topics, and recent video titles strongly align with the brand brief."
         />
         <StatTile
           label="Auditor Signals"
@@ -173,25 +246,25 @@ export function DashboardPage() {
           hint={`${conflictCount} strong-fit conflicts · ${avoidCount} avoid-blocked`}
           icon={<ShieldAlert className="h-4 w-4" />}
           tone="amber"
+          tooltip="Creators flagged for statistical anomalies such as extreme view spikes, sudden drops, dormancy bursts, or repetitive title spam."
         />
       </div>
 
-      {/* Asymmetric Primary Grid */}
+      {/* Primary Row: Recent Campaigns + Pool Health Donut */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Campaigns Ledger */}
-        <Card className="lg:col-span-8">
+        <Card className="lg:col-span-8 flex flex-col">
           <CardHeader className="border-b border-border/70">
             <div>
               <CardTitle>Recent Campaigns</CardTitle>
               <CardDescription>
-                Every new or edited revision starts pending explicit human approval.
+                Every new or edited plan revision starts pending explicit human approval.
               </CardDescription>
             </div>
-            <Link to="/app/history" className="text-xs font-medium text-forecast hover:underline shrink-0">
+            <Link to="/app/history" className="text-xs font-semibold text-indigo hover:underline shrink-0">
               Full history →
             </Link>
           </CardHeader>
-          <CardContent className="p-0">
+          <CardContent className="p-0 flex-1">
             {campaigns.length === 0 ? (
               <div className="p-5">
                 <EmptyState
@@ -208,7 +281,7 @@ export function DashboardPage() {
                 />
               </div>
             ) : (
-              <div className="divide-y divide-border">
+              <div className="divide-y divide-border/80">
                 {campaigns.slice(0, 6).map((c) => {
                   const isApproved = c.latest_plan_status === "approved";
                   const target = c.latest_plan_id ? `/app/plans/${c.latest_plan_id}` : "/app/campaigns/new";
@@ -216,11 +289,11 @@ export function DashboardPage() {
                     <Link
                       key={c.id}
                       to={target}
-                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-surface-subtle/45 transition-colors"
+                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-indigo-soft/25 transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[13.5px] font-semibold text-ink truncate group-hover:text-forecast transition-colors">
+                          <span className="text-[13.5px] font-semibold text-ink truncate group-hover:text-indigo transition-colors">
                             {c.name}
                           </span>
                           {c.latest_plan_status ? (
@@ -241,7 +314,7 @@ export function DashboardPage() {
                           <span>{formatDate(c.created_at)}</span>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted group-hover:text-forecast transition-colors shrink-0">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo/80 group-hover:text-indigo transition-colors shrink-0">
                         {c.latest_plan_id ? "Open Workspace" : "Generate"}
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -253,61 +326,139 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Trend Scout Velocity Card */}
+        {/* Pool Health Donut Chart */}
         <Card className="lg:col-span-4 flex flex-col">
-          <CardHeader className="border-b border-border/70">
+          <CardHeader className="border-b border-border/70 pb-3">
             <div>
-              <CardTitle>Rising Topics</CardTitle>
-              <CardDescription>Damped ETS v2 (φ=0.25) · 4w forecast</CardDescription>
+              <CardTitle>
+                Pool Health Breakdown
+                <InfoTooltip text="Campaign Auditor v2 classification across eligible YouNiverse creators, kept decoupled from brief fit." />
+              </CardTitle>
+              <CardDescription>{allCreators.length} eligible creators audited</CardDescription>
             </div>
-            <TrendingUp className="h-4 w-4 text-forecast shrink-0" />
           </CardHeader>
-          <CardContent className="pt-3.5 space-y-3 flex-1 flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-mono tabular">
-                <Badge tone="trust">{trendCounts.rising} rising</Badge>
-                <Badge tone="neutral">{trendCounts.steady} steady</Badge>
-                <Badge tone="amber">{trendCounts.cooling} cooling</Badge>
+          <CardContent className="pt-4 flex-1 flex flex-col justify-between gap-3">
+            <div className="h-44 relative">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={poolDonut}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={48}
+                    outerRadius={70}
+                    paddingAngle={3}
+                    stroke="none"
+                  >
+                    {poolDonut.map((d) => (
+                      <Cell key={d.name} fill={d.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(val: number) => `${val} creators (${((val / totalCreators) * 100).toFixed(1)}%)`}
+                    contentStyle={CHART_TOOLTIP_STYLE}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">Pool</span>
+                <span className="text-xl font-bold font-mono text-ink">{allCreators.length}</span>
               </div>
-              {risingTrends.length === 0 ? (
-                <p className="text-xs text-ink-muted">No topics above +12% threshold at anchor.</p>
-              ) : (
-                risingTrends.map((t) => {
-                  const barW = Math.min(100, Math.max(12, ((t.pred_growth_ratio - 1) / 0.5) * 100));
-                  return (
-                    <div key={t.topic} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-ink capitalize truncate">{t.topic}</span>
-                        <span
-                          className="font-mono tabular font-semibold text-trust shrink-0"
-                          title={`80% band: ${t.low_80_ratio.toFixed(2)}× – ${t.high_80_ratio.toFixed(2)}×`}
-                        >
-                          {t.pred_growth_ratio.toFixed(2)}×
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-surface-subtle overflow-hidden">
-                          <div className="h-full rounded-full bg-trust transition-all duration-500" style={{ width: `${barW}%` }} />
-                        </div>
-                        <span className="text-[10px] font-mono tabular text-ink-subtle shrink-0">
-                          {t.last_4w_posts}p
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
             </div>
-            <Link to="/app/creators" className="block pt-2 border-t border-border/60 text-xs font-medium text-forecast hover:underline">
-              Browse matching creators →
-            </Link>
+
+            <div className="space-y-2 text-xs">
+              {[
+                { label: "Clean & Eligible", count: cleanCount, color: CHART_PALETTE.teal },
+                { label: "Anomaly Flagged", count: flaggedCount, color: CHART_PALETTE.amber },
+                { label: "Avoid-Content Blocked", count: avoidCount, color: CHART_PALETTE.rose },
+                { label: "Strong Fit + Anomaly Conflicts", count: conflictCount, color: CHART_PALETTE.indigo },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-ink-muted min-w-0">
+                    <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: row.color }} />
+                    <span className="truncate">{row.label}</span>
+                  </span>
+                  <span className="font-mono tabular shrink-0 flex items-center gap-2">
+                    <span className="text-[10.5px] text-ink-subtle">
+                      {((row.count / totalCreators) * 100).toFixed(0)}%
+                    </span>
+                    <span className="font-bold text-ink w-7 text-right">{row.count}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Secondary Grid: Supply Chart + Risk Composition */}
+      {/* Charts Row: Trend Scout Line Chart + Supply Bar Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-8">
+        <Card className="lg:col-span-6">
+          <CardHeader>
+            <div>
+              <CardTitle>
+                Trend Scout Performance Trend
+                <InfoTooltip text="Rank correlation (Spearman, higher is better) between predicted and actual 4-week topic growth across 5 chronological test dates." />
+              </CardTitle>
+              <CardDescription>
+                Out-of-time Spearman correlation across 5 test windows (2019-08-05 to 2019-09-02).
+              </CardDescription>
+            </div>
+            <TrendingUp className="h-4 w-4 text-violet shrink-0" />
+          </CardHeader>
+          <CardContent>
+            {trendLineData.length === 0 ? (
+              <EmptyState
+                title="Evaluation trend unavailable"
+                description="Backend evaluation summary report is not currently loaded."
+              />
+            ) : (
+              <div className="h-60 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trendLineData} margin={{ top: 8, right: 16, left: -14, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border))" vertical={false} />
+                    <XAxis dataKey="date" tick={{ fill: "rgb(var(--ink-muted))", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 0.45]} tick={{ fill: "rgb(var(--ink-muted))", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
+                    <Legend
+                      iconType="circle"
+                      iconSize={8}
+                      wrapperStyle={{ fontSize: "11.5px", paddingTop: "8px" }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="ets"
+                      name="Damped ETS v2 (Active)"
+                      stroke={CHART_PALETTE.indigo}
+                      strokeWidth={2.75}
+                      dot={{ r: 4, fill: CHART_PALETTE.indigo }}
+                      activeDot={{ r: 6 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="ridgeV2"
+                      name="Damped Ridge v2"
+                      stroke={CHART_PALETTE.teal}
+                      strokeWidth={2}
+                      dot={{ r: 3 }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="ridgeP2"
+                      name="P2 Ridge v1"
+                      stroke={CHART_PALETTE.amber}
+                      strokeWidth={1.75}
+                      strokeDasharray="4 4"
+                      dot={{ r: 3 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-6">
           <CardHeader>
             <div>
               <CardTitle>Creator Supply by Official Price Band</CardTitle>
@@ -324,65 +475,113 @@ export function DashboardPage() {
                   <XAxis dataKey="name" tick={{ fill: "rgb(var(--ink-muted))", fontSize: 12 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: "rgb(var(--ink-muted))", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
-                    cursor={{ fill: "rgb(var(--surface-subtle) / 0.55)" }}
+                    cursor={{ fill: "rgb(var(--indigo) / 0.06)" }}
                     contentStyle={CHART_TOOLTIP_STYLE}
                   />
                   <Legend
                     iconType="circle"
                     iconSize={8}
-                    wrapperStyle={{ fontSize: "11.5px", paddingTop: "8px", color: "rgb(var(--ink-muted))" }}
+                    wrapperStyle={{ fontSize: "11.5px", paddingTop: "8px" }}
                   />
-                  <Bar dataKey="creators" name="Total Eligible" fill="rgb(var(--forecast))" radius={[5, 5, 0, 0]} maxBarSize={38} />
-                  <Bar dataKey="clean" name="Clean Pool" fill="rgb(var(--trust))" radius={[5, 5, 0, 0]} maxBarSize={38} />
+                  <Bar dataKey="creators" name="Total Eligible" fill={CHART_PALETTE.blue} radius={[6, 6, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="clean" name="Clean Pool" fill={CHART_PALETTE.teal} radius={[6, 6, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
+      </div>
 
-        <Card className="lg:col-span-4 flex flex-col">
+      {/* Bottom Row: Campaign Budget Bars + Rising Topics */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-7">
           <CardHeader>
             <div>
-              <CardTitle>Pool Health Breakdown</CardTitle>
-              <CardDescription>Auditor v2 classification across {allCreators.length} creators</CardDescription>
+              <CardTitle>Budget Allocation by Campaign</CardTitle>
+              <CardDescription>Persisted INR budgets across recent campaigns (teal = approved).</CardDescription>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
-            <div className="space-y-3.5">
-              {/* Segmented pool bar */}
-              <div className="h-3 w-full rounded-full overflow-hidden flex gap-0.5 bg-surface-subtle">
-                <div className="bg-trust h-full transition-all duration-500" style={{ width: `${(cleanCount / totalCreators) * 100}%` }} />
-                <div className="bg-amber h-full transition-all duration-500" style={{ width: `${(flaggedCount / totalCreators) * 100}%` }} />
-                <div className="bg-rose h-full transition-all duration-500" style={{ width: `${(avoidCount / totalCreators) * 100}%` }} />
+          <CardContent>
+            {campaignBudgetBars.length === 0 ? (
+              <div className="h-52 flex items-center justify-center rounded-xl border border-dashed border-border bg-canvas/50 text-xs text-ink-muted">
+                Create a campaign to visualize budget comparisons here.
               </div>
+            ) : (
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={campaignBudgetBars} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border))" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fill: "rgb(var(--ink-muted))", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <YAxis tickFormatter={(v) => formatINR(v, true)} tick={{ fill: "rgb(var(--ink-muted))", fontSize: 11 }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      cursor={{ fill: "rgb(var(--indigo) / 0.06)" }}
+                      formatter={(val: number) => [formatINR(val), "Budget"]}
+                      contentStyle={CHART_TOOLTIP_STYLE}
+                    />
+                    <Bar dataKey="budget" radius={[7, 7, 0, 0]} maxBarSize={44}>
+                      {campaignBudgetBars.map((d, i) => (
+                        <Cell key={i} fill={d.approved ? CHART_PALETTE.teal : CHART_PALETTE.indigo} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-              <div className="space-y-2.5 text-xs">
-                {[
-                  { label: "Clean & Eligible", count: cleanCount, color: "bg-trust" },
-                  { label: "Anomaly Flagged", count: flaggedCount, color: "bg-amber" },
-                  { label: "Avoid-Content Blocked", count: avoidCount, color: "bg-rose" },
-                  { label: "Strong Fit + Anomaly Conflicts", count: conflictCount, color: "bg-forecast" },
-                ].map((row) => (
-                  <div key={row.label} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-ink-muted min-w-0">
-                      <span className={`h-2 w-2 rounded-sm shrink-0 ${row.color}`} />
-                      <span className="truncate">{row.label}</span>
-                    </span>
-                    <span className="font-mono tabular shrink-0 flex items-center gap-2">
-                      <span className="text-[10.5px] text-ink-subtle">
-                        {((row.count / totalCreators) * 100).toFixed(0)}%
-                      </span>
-                      <span className="font-semibold text-ink w-7 text-right">{row.count}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <Card className="lg:col-span-5 flex flex-col">
+          <CardHeader className="border-b border-border/70 pb-3">
+            <div>
+              <CardTitle>Rising Topics</CardTitle>
+              <CardDescription>Damped ETS v2 (φ=0.25) · 4-week growth forecast</CardDescription>
             </div>
-
-            <div className="pt-3 border-t border-border/70 text-[11px] text-ink-muted flex items-center justify-between">
-              <span className="font-mono">Anchor: {health?.anchor_date}</span>
-              <Link to="/app/eval" className="text-forecast font-medium hover:underline">
-                Evaluation Lab →
+            <div className="flex items-center gap-1 text-[10px] font-mono tabular">
+              <Badge tone="trust">{trendCounts.rising}↑</Badge>
+              <Badge tone="neutral">{trendCounts.steady}→</Badge>
+              <Badge tone="amber">{trendCounts.cooling}↓</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-3.5 space-y-3 flex-1 flex flex-col justify-between">
+            <div className="space-y-2.5">
+              {risingTrends.length === 0 ? (
+                <p className="text-xs text-ink-muted">No topics above +12% threshold at anchor.</p>
+              ) : (
+                risingTrends.map((t) => {
+                  const barW = Math.min(100, Math.max(14, ((t.pred_growth_ratio - 1) / 0.5) * 100));
+                  return (
+                    <div key={t.topic} className="space-y-1">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-ink capitalize truncate">{t.topic}</span>
+                        <span className="flex items-center gap-1.5 font-mono tabular shrink-0">
+                          <span className="text-[10px] text-ink-subtle">
+                            {t.low_80_ratio.toFixed(2)}–{t.high_80_ratio.toFixed(2)}×
+                          </span>
+                          <span className="font-bold text-trust">
+                            {t.pred_growth_ratio.toFixed(2)}×
+                          </span>
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-2 rounded-full bg-surface-subtle overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-trust to-forecast transition-all duration-500"
+                            style={{ width: `${barW}%` }}
+                          />
+                        </div>
+                        <span className="text-[10.5px] font-mono tabular text-ink-subtle shrink-0">
+                          {t.last_4w_posts}p
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs">
+              <span className="font-mono text-ink-subtle text-[11px]">Anchor: {health?.anchor_date}</span>
+              <Link to="/app/creators" className="text-indigo font-semibold hover:underline">
+                Explore matching creators →
               </Link>
             </div>
           </CardContent>
