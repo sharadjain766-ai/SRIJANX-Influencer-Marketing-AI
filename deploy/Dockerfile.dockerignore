@@ -1,0 +1,12 @@
+*
+!requirements-ml-lock.txt
+!requirements-backend-lock.txt
+!backend/
+!ml/
+!data/
+data/*
+!data/*.py
+!data/manifests/
+**/.env*
+**/__pycache__/
+**/*.pyc

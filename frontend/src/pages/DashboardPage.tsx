@@ -29,7 +29,7 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { api } from "@/lib/api";
+import { api, apiConnectionHint } from "@/lib/api";
 import { useToast } from "@/lib/toast";
 import type {
   Campaign,
@@ -117,7 +117,7 @@ export function DashboardPage() {
     return (
       <ErrorState
         title="Backend API Unreachable"
-        message={`${error} Make sure FastAPI is running on http://127.0.0.1:8000.`}
+        message={`${error} ${apiConnectionHint}`}
         onRetry={() => void load()}
       />
     );

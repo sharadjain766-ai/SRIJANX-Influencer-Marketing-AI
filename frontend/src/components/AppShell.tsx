@@ -21,6 +21,7 @@ import {
   Home,
 } from "lucide-react";
 import { cn } from "@/lib/format";
+import { apiConnectionHint } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { useApiStatus } from "@/lib/status";
 import { useToast } from "@/lib/toast";
@@ -106,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       title: fresh ? "FastAPI backend connected" : "Backend unreachable",
       description: fresh
         ? `v${fresh.version} live · ${fresh.creators_loaded} creators & ${fresh.trends_loaded} topics loaded.`
-        : "Make sure FastAPI is running on http://127.0.0.1:8000.",
+        : apiConnectionHint,
       durationMs: 2800,
     });
   };
